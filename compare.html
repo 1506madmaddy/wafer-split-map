@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare EMO1 TCS3 wafers</title>
+<meta name="claude:search" content="Comparison page for wafers in a silicon photonics process run. Pick any wafers, then view the process steps where they differ, the steps they share, or all steps side by side, and search by step, option or recipe. Like a DOE split comparison or lot traveler diff.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<style>
+/* VOICE work: a fab engineer's split viewer, exact and calm
+   IDEA the wafer itself and its lot traveler from the litho bay
+   PICTURE a tray of drawn wafers, each ringed by a colour fingerprint of its 32 steps
+   COLOUR white ground, black ink, silicon slate for POR, litho-room yellow→red for splits, cool hues for alternate routes
+   TYPE Archivo wide 800 for titles, Archivo for text
+   LAYOUT title, wafer tray by lot, then the process or compare panel full width; phone: same order, tray 3–4 across */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111315);--ink:light-dark(#121518,#eceff1);--mute:light-dark(#5d666e,#9aa4ad);--rule:light-dark(#e3e6e9,#2a2f34);--panel:light-dark(#f4f5f6,#1a1d20);--hi:light-dark(#fff3c2,#3a3210);--acc:#f2b705;
+--por:light-dark(#c9d2da,#4a5966);--s1:light-dark(#ffe070,#a8860e);--s2:light-dark(#ffa53a,#c46a0a);--s3:light-dark(#ef4f33,#d2452c);--a1:light-dark(#8fb8ff,#3d6fc2);--a2:light-dark(#b9a2ff,#7458c8);--a3:light-dark(#6fd3b4,#2a8f71);--a4:light-dark(#ff9cc8,#b84a7c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:90px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #2b6cff;outline-offset:2px}
+.ch{display:inline-block;border-radius:5px;padding:2px 6px;font-size:12px;font-weight:600;white-space:nowrap;line-height:1.3;color:#121518}
+.ch.por{background:var(--por);font-weight:500}.ch.s1{background:var(--s1)}.ch.s2{background:var(--s2)}.ch.s3{background:var(--s3)}.ch.a1{background:var(--a1)}.ch.a2{background:var(--a2)}.ch.a3{background:var(--a3)}.ch.a4{background:var(--a4)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <radialGradient id="si" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#e9eef4"/><stop offset=".55" stop-color="#a9b6c6"/><stop offset="1" stop-color="#6c7d92"/></radialGradient>
+  <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b6e3ff" stop-opacity=".45"/><stop offset=".5" stop-color="#e4c8ff" stop-opacity=".15"/><stop offset="1" stop-color="#ffe0a8" stop-opacity=".35"/></linearGradient>
+  <pattern id="die" width="7" height="7" patternUnits="userSpaceOnUse" x="1.5" y="1.5"><rect width="6" height="6" fill="none" stroke="#4f6075" stroke-opacity=".35" stroke-width=".5"/></pattern>
+  <mask id="nm"><rect width="100" height="100" fill="#fff"/><circle cx="50" cy="84.5" r="3.2" fill="#000"/></mask>
+  <symbol id="wafer" viewBox="0 0 100 100"><g mask="url(#nm)">
+   <circle cx="50" cy="50" r="35" fill="url(#si)"/>
+   <circle cx="50" cy="50" r="35" fill="url(#die)"/>
+   <circle cx="50" cy="50" r="35" fill="url(#sheen)"/>
+   <circle cx="50" cy="50" r="35" fill="none" stroke="#3d4b5c" stroke-opacity=".5" stroke-width=".8"/>
+  </g>
+  </symbol>
+ </defs>
+</svg>
+<style>
+header.band{padding-bottom:10px;border-top:6px solid var(--acc)}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--ink);text-decoration:none;border-bottom:1.5px solid var(--rule);margin-bottom:6px}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.05;letter-spacing:-.02em;font-weight:800;font-stretch:112%;margin:0 0 6px}
+.sub{color:var(--mute);margin:0;max-width:72ch}
+.pick{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.lot{background:var(--panel);border-radius:10px;padding:8px 10px}
+.lot h3{font-size:13px;font-weight:600;margin:0 0 6px;color:var(--mute);white-space:nowrap}
+.lot h3 b{color:var(--ink);font-weight:600}
+.wfs{display:flex;flex-wrap:wrap;gap:6px}
+.wf{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--rule);background:radial-gradient(circle at 35% 30%,#eef2f6,#9fb0c3);color:#121518;font-weight:700;font-size:14px;cursor:pointer;position:relative}
+.wf[aria-pressed=true]{background:var(--acc);border-color:#121518;box-shadow:0 0 0 2px var(--ink)}
+.wf i{position:absolute;top:1px;right:3px;width:9px;height:9px;border-radius:50%}
+@media(max-width:600px){.lot{width:100%}.cm .lc{min-width:104px}}
+</style>
+<header class="band">
+  <a class="back" href="index.html">← All wafers</a>
+  <h1>Compare wafers</h1>
+  <p class="sub">Pick the wafers to compare. Compare by <b>process row</b> (every row of the sheet, e.g. “Split 1 (+Dose) P31…”) or by <b>mask layer</b>. Then show where they <b>differ</b>, what they <b>share</b>, or <b>all</b>. Search covers mask names, process rows, recipes and notes.</p>
+  <div class="pick" id="pick"></div>
+</header>
+
+<style>
+@media(min-width:601px){.ctl{position:sticky;top:0;z-index:5}}
+.ctl{background:var(--bg);border-bottom:1px solid var(--rule);padding-top:12px;padding-bottom:12px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{min-height:44px;padding:0 16px;border:0;background:var(--bg);cursor:pointer;font-weight:600;white-space:nowrap}
+.seg button+button{border-left:1.5px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg small{font-weight:400;opacity:.75;margin-left:4px}
+#q{min-height:44px;font-size:16px;padding:0 14px;border:1.5px solid var(--rule);border-radius:999px;background:var(--bg);width:min(300px,100%)}
+.cp{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:600}
+.cpm{font-size:14px;color:var(--mute)}
+#cpt{width:100%;height:160px;font:13px/1.4 monospace;margin-top:8px}
+.chk{display:inline-flex;gap:8px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:#121518}
+@media(max-width:600px){.seg{width:100%}.seg button{flex:1;padding:0 6px;font-size:14px}#q{width:100%}}
+</style>
+<section class="band ctl">
+  <div class="seg" role="group" aria-label="What to show">
+    <button data-m="d" id="md">Differences<small id="nd"></small></button>
+    <button data-m="s" id="ms">Similarities<small id="ns"></small></button>
+    <button data-m="a" id="ma">All<small id="na"></small></button>
+  </div>
+  <div class="seg" role="group" aria-label="Compare by">
+    <button data-v="p" id="vp">Process row</button>
+    <button data-v="l" id="vl">Mask layer</button>
+  </div>
+  <input id="q" type="search" placeholder="Search: LPCVD, Split 2, P31, 65 keV…" aria-label="Search steps">
+  <button class="cp" id="cp">Copy table</button><span id="cpm" class="cpm" role="status"></span>
+  <label class="chk"><input type="checkbox" id="skip"> Hide steps no picked wafer ran</label>
+</section>
+
+<style>
+.res{padding-top:16px}
+.head{font-size:18px;margin:0 0 12px}
+.head b{font-size:28px;margin-right:4px}
+.cw{overflow-x:auto;border-top:1px solid var(--rule)}
+table.cm{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:14px}
+.cm th,.cm td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top;background:var(--bg)}
+.cm thead th{vertical-align:bottom}
+.cm .lc{position:sticky;left:0;z-index:1;min-width:150px;max-width:200px;border-right:1px solid var(--rule)}
+.cm thead svg{width:60px;height:60px;display:block}
+.vt{font-weight:800;font-size:17px;fill:#121518}
+.wn{font-weight:800;font-size:16px}
+.wl{font-size:12px;color:var(--mute);font-weight:400;white-space:nowrap}
+.cm tr.d td{background:var(--hi)}
+.cm td.odd{box-shadow:inset 0 0 0 2px var(--s3)}
+.cm td .r{display:block;color:var(--mute);font-size:12.5px;margin-top:3px;max-width:15em}
+.sec2 td{background:var(--panel)!important;font-weight:700;font-size:12px;color:var(--mute)}
+.tag{font-size:12px;font-weight:600;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+.tag.df{background:var(--hi);color:var(--ink)}.tag.sm{background:var(--panel);color:var(--mute)}
+.sl{display:grid;grid-template-columns:3em minmax(9em,13em) minmax(0,1fr);gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.sl .no{color:var(--mute);font-variant-numeric:tabular-nums;font-size:14px}
+.sl .r{color:var(--mute);font-size:14px;margin-left:6px}
+.sec{font-weight:700;font-size:13px;color:var(--mute);margin:18px 0 4px;padding-bottom:4px;border-bottom:2px solid var(--ink)}
+@media(max-width:600px){.sl{grid-template-columns:2.6em minmax(0,1fr)}.sl>div:last-child{grid-column:2}}
+.cm.pr .lc{min-width:230px;max-width:290px}
+.ly{font-size:12px;color:var(--mute);margin-bottom:1px}
+.rc{white-space:normal}
+.cm tr.nl td{border-top:1.5px solid color-mix(in srgb,var(--ink) 35%,transparent)}
+.no-x{color:var(--mute)}
+@media(max-width:600px){.cm.pr .lc{min-width:150px}}
+.empty{padding:28px;background:var(--panel);border-radius:12px;color:var(--mute)}
+mark{background:#ffe070;color:#121518;border-radius:2px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+</style>
+<section class="band res" id="res"></section>
+
+<script src="data.js"></script>
+<script>
+{
+const {L,W,GROUPS,HL,esc,opts,sig,waferSVG}=window.WD;
+const $=id=>document.getElementById(id);
+const st={sel:[],m:"d",q:"",skip:false,v:"p"};
+let example=false;
+function readHash(){const m=location.hash.match(/^#w-([\d-]+)$/);return m?m[1].split("-").map(Number).filter(i=>W[i]):null}
+{const h=readHash();let s=null;try{s=JSON.parse(sessionStorage.getItem("cmp")||"null")}catch(e){}
+ st.sel=h&&h.length?h:(s&&s.length?s:(example=true,[12,13,14]))}
+const save=()=>{st.sel.sort((a,b)=>a-b);try{history.replaceState(null,"","#w-"+st.sel.join("-"))}catch(e){}try{sessionStorage.setItem("cmp",JSON.stringify(st.sel))}catch(e){}};
+
+function pick(){
+ $("pick").innerHTML=GROUPS.map(G=>`<div class="lot"><h3><b>${esc(G.g)}</b> · ${G.lots.map(l=>esc(l.id)).join(", ")}</h3><div class="wfs">${
+  W.filter(w=>G.lots.some(l=>l.id===w.lot)).map(w=>`<button class="wf" data-w="${w.i}" aria-pressed="${st.sel.includes(w.i)}" title="VID ${w.v}, lot ${esc(w.lot)}">${w.v}${HL[w.i]?`<i style="background:${HL[w.i]}"></i>`:""}</button>`).join("")}</div></div>`).join("");
+}
+const text=(l,C)=>(l.n+" "+l.s+" "+l.sec+" "+C.map(i=>opts(l,i).map(o=>o.c+" "+o.l+" "+o.r+" "+(o.n||"")).join(" ")).join(" ")+" "+(l.note||"")).toLowerCase();
+const hlq=s=>{const t=esc(s);if(!st.q)return t;const k=esc(st.q).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");return t.replace(new RegExp(k,"gi"),m=>`<mark>${m}</mark>`)};
+const optHTML=o=>`<span class="ch ${o.t}">${hlq(o.c)}</span><span class="r">${hlq(o.l)}${o.r?" · "+hlq(o.r):""}</span>`;
+
+function render(){
+ pick();
+ const C=st.sel.slice().sort((a,b)=>a-b),P=st.v==="p";
+ const U=n=>(P?"process row":"mask layer")+(n===1?"":"s");
+ const all=P?L.flatMap(l=>l.o.map(o=>({l,o}))):L.map(l=>({l}));
+ const co=(r,i)=>r.o?(r.o.w.includes(i)?[r.o]:[]):opts(r.l,i);
+ const rs=(r,i)=>co(r,i).map(o=>o.c).join("+");
+ const rt=r=>r.o?[r.l.n,r.l.s,r.l.sec,r.o.c,r.o.l,r.o.r,r.o.n||"",r.l.note||""].join(" ").toLowerCase():text(r.l,C);
+ const ranAny=r=>C.some(i=>co(r,i).length);
+ let base=all.filter(r=>!st.skip||ranAny(r));
+ if(st.q)base=base.filter(r=>rt(r).includes(st.q.toLowerCase()));
+ const isD=r=>new Set(C.map(i=>rs(r,i))).size>1;
+ const D=base.filter(isD),S=base.filter(r=>!isD(r)&&(!P||C.every(i=>co(r,i).length)));
+ $("nd").textContent=C.length>1?D.length:"";$("ns").textContent=C.length>1?S.length:"";$("na").textContent=base.length;
+ ["d","s","a"].forEach(m=>$("m"+m).setAttribute("aria-pressed",st.m===m));
+ ["p","l"].forEach(v=>$("v"+v).setAttribute("aria-pressed",st.v===v));
+ if(C.length<2){$("res").innerHTML=`<div class="empty">Pick at least two wafers above to compare. ${C.length?`VID ${W[C[0]].v} (${esc(W[C[0]].lot)}) is picked so far.`:""}</div>`;return}
+ const who=C.map(i=>`VID ${W[i].v}`).join(", ");
+ const mq=st.q?` matching “${esc(st.q)}”`:"";
+ let h=example?`<p class="note" style="margin-top:0">Example selection. Pick your own wafers above.</p>`:"";
+ if(st.m==="s"){
+  h+=`<p class="head"><b>${S.length}</b> ${U(S.length)} ${P?"run on every one of":"the same on"} ${esc(who)}${mq}</p>`;
+  if(!S.length)h+=`<div class="empty">Nothing shared${st.q?" for this search":""}.</div>`;
+  let sec="";S.forEach(r=>{if(r.l.sec!==sec){sec=r.l.sec;h+=`<div class="sec">${esc(sec)}</div>`}
+   const os=r.o?[r.o]:opts(r.l,C[0]);h+=`<div class="sl"><span class="no">${esc(r.l.s)}</span><b>${hlq(r.l.n)}</b><div>${os.length?os.map(o=>`<div>${optHTML(o)}</div>`).join(""):'<span class="r" style="margin:0">Not run on any of them</span>'}${r.o&&r.o.n?`<div class="r" style="margin:4px 0 0">${hlq(r.o.n)}</div>`:""}</div></div>`});
+  $("res").innerHTML=h;return;
+ }
+ const rows=st.m==="d"?D:base;
+ h+=st.m==="d"?`<p class="head"><b>${D.length}</b> ${U(D.length)} differ between ${esc(who)}${mq}. Red outline marks the odd one out.</p>`
+  :`<p class="head"><b>${base.length}</b> ${U(base.length)} · <b>${D.length}</b> differ (yellow) · <b>${base.length-D.length}</b> same or not run</p>`;
+ if(!rows.length){$("res").innerHTML=h+`<div class="empty">${st.m==="d"?"These wafers match on everything"+(st.q?" matching this search":"")+".":"Nothing matches this search."}</div>`;return}
+ h+=`<div class="cw"><table class="cm ${P?"pr":""}"><thead><tr><th class="lc">${P?"Process row":"Mask layer"}</th>${C.map(i=>`<th>${waferSVG(i)}<div class="wn">VID ${W[i].v}</div><div class="wl">${esc(W[i].g)}<br>${esc(W[i].lot)}</div></th>`).join("")}</tr></thead><tbody>`;
+ let sec="",lay=null;
+ rows.forEach(r=>{
+  if(r.l.sec!==sec){sec=r.l.sec;h+=`<tr class="sec2"><td class="lc">${esc(sec)}</td>${C.map(()=>"<td></td>").join("")}</tr>`}
+  const d=isD(r),cnt={};C.forEach(i=>{const s=rs(r,i);cnt[s]=(cnt[s]||0)+1});
+  const top=Math.max(...Object.values(cnt)),tag=st.m==="a"?`<span class="tag ${d?"df":"sm"}">${d?"differs":ranAny(r)?"same":"none ran"}</span>`:"";
+  const lab=P?`<div class="ly">${esc(r.l.s)} · ${hlq(r.l.n)}</div><b>${hlq(r.o.l)}</b>${tag}${r.o.r?`<div class="wl rc">${hlq(r.o.r)}</div>`:""}${r.o.n?`<div class="wl rc">${hlq(r.o.n)}</div>`:""}`
+   :`<b>${hlq(r.l.n)}</b>${tag}<div class="wl">${esc(r.l.s)}</div>`;
+  h+=`<tr class="${d&&st.m==="a"?"d":""} ${P&&lay&&lay!==r.l?"nl":""}"><td class="lc">${lab}</td>${C.map(i=>{const os=co(r,i),odd=d&&C.length>2&&cnt[rs(r,i)]<top;
+   return `<td class="${odd?"odd":""}">${P?(os.length?`<span class="ch ${r.o.t}">✓ ${hlq(r.o.c)}</span>`:'<span class="no-x">—</span>'):(os.length?os.map(optHTML).join(""):'<span style="color:var(--mute)">not run</span>')}</td>`}).join("")}</tr>`;
+  lay=r.l});
+ $("res").innerHTML=h+`</tbody></table></div>`;
+}
+let TSV="";
+function buildTSV(){
+ const C=st.sel.slice().sort((a,b)=>a-b),P=st.v==="p";
+ const all=P?L.flatMap(l=>l.o.map(o=>({l,o}))):L.map(l=>({l}));
+ const co=(r,i)=>r.o?(r.o.w.includes(i)?[r.o]:[]):opts(r.l,i);
+ const rs=(r,i)=>co(r,i).map(o=>o.c).join("+");
+ const rt=r=>r.o?[r.l.n,r.l.s,r.l.sec,r.o.c,r.o.l,r.o.r,r.o.n||"",r.l.note||""].join(" ").toLowerCase():text(r.l,C);
+ let rows=all.filter(r=>!st.skip||C.some(i=>co(r,i).length));
+ if(st.q)rows=rows.filter(r=>rt(r).includes(st.q.toLowerCase()));
+ const isD=r=>new Set(C.map(i=>rs(r,i))).size>1;
+ if(st.m==="d")rows=rows.filter(isD);
+ if(st.m==="s")rows=rows.filter(r=>!isD(r)&&(!P||C.every(i=>co(r,i).length)));
+ const head=["S.No","Mask layer",...(P?["Process","Recipe"]:[]),...C.map(i=>`VID ${W[i].v} (${W[i].lot})`),"Differs"];
+ const body=rows.map(r=>[r.l.s,r.l.n,...(P?[r.o.l,r.o.r||""]:[]),...C.map(i=>{const os=co(r,i);return P?(os.length?"Yes":"-"):(os.length?os.map(o=>o.l+(o.r?" ("+o.r+")":"")).join(" + "):"not run")}),isD(r)?"yes":"no"]);
+ return [head,...body].map(a=>a.join("\t")).join("\n");
+}
+$("cp").onclick=async()=>{
+ TSV=buildTSV();const n=TSV.split("\n").length-1;
+ try{await navigator.clipboard.writeText(TSV);$("cpm").textContent=`Copied ${n} rows. Paste into Excel or Sheets.`}
+ catch(e){$("cpm").innerHTML=`Copy blocked here. Select the text below and copy it:<textarea id="cpt" readonly></textarea>`;const t=$("cpt");t.value=TSV;t.focus();t.select()}
+ setTimeout(()=>{if(!$("cpt"))$("cpm").textContent=""},4000);
+};
+document.addEventListener("click",e=>{
+ const w=e.target.closest(".wf"),m=e.target.closest("[data-m]");
+ if(w){const i=+w.dataset.w;example=false;st.sel=st.sel.includes(i)?st.sel.filter(x=>x!==i):[...st.sel,i];save();render()}
+ else if(m){st.m=m.dataset.m;render()}
+ else if(e.target.closest("[data-v]")){st.v=e.target.closest("[data-v]").dataset.v;render()}
+});
+$("q").oninput=e=>{st.q=e.target.value.trim();render()};
+$("skip").onchange=e=>{st.skip=e.target.checked;render()};
+window.addEventListener("hashchange",()=>{const h=readHash();if(h){st.sel=h;example=false;render()}});
+save();render();
+}
+</script>
+</body>
+</html>

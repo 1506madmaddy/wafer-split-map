@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMO1 TCS3 wafer split map</title>
+<meta name="claude:search" content="Interactive wafer explorer for a silicon photonics process run: 19 wafers across five lots drawn as wafer icons, each ringed by a colour fingerprint of its 32 process steps. Tap a wafer to see its full process flow with recipes and notes, or add wafers to a compare tray and open them on a separate comparison page. Like a fab lot traveler or DOE split viewer.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<style>
+/* VOICE work: a fab engineer's split viewer, exact and calm
+   IDEA the wafer itself and its lot traveler from the litho bay
+   PICTURE a tray of drawn wafers, each ringed by a colour fingerprint of its 32 steps
+   COLOUR white ground, black ink, silicon slate for POR, litho-room yellow→red for splits, cool hues for alternate routes
+   TYPE Archivo wide 800 for titles, Archivo for text
+   LAYOUT title, wafer tray by lot, then the process or compare panel full width; phone: same order, tray 3–4 across */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111315);--ink:light-dark(#121518,#eceff1);--mute:light-dark(#5d666e,#9aa4ad);--rule:light-dark(#e3e6e9,#2a2f34);--panel:light-dark(#f4f5f6,#1a1d20);--hi:light-dark(#fff3c2,#3a3210);--acc:#f2b705;
+--por:light-dark(#c9d2da,#4a5966);--s1:light-dark(#ffe070,#a8860e);--s2:light-dark(#ffa53a,#c46a0a);--s3:light-dark(#ef4f33,#d2452c);--a1:light-dark(#8fb8ff,#3d6fc2);--a2:light-dark(#b9a2ff,#7458c8);--a3:light-dark(#6fd3b4,#2a8f71);--a4:light-dark(#ff9cc8,#b84a7c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:90px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #2b6cff;outline-offset:2px}
+.ch{display:inline-block;border-radius:5px;padding:2px 6px;font-size:12px;font-weight:600;white-space:nowrap;line-height:1.3;color:#121518}
+.ch.por{background:var(--por);font-weight:500}.ch.s1{background:var(--s1)}.ch.s2{background:var(--s2)}.ch.s3{background:var(--s3)}.ch.a1{background:var(--a1)}.ch.a2{background:var(--a2)}.ch.a3{background:var(--a3)}.ch.a4{background:var(--a4)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <radialGradient id="si" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#e9eef4"/><stop offset=".55" stop-color="#a9b6c6"/><stop offset="1" stop-color="#6c7d92"/></radialGradient>
+  <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b6e3ff" stop-opacity=".45"/><stop offset=".5" stop-color="#e4c8ff" stop-opacity=".15"/><stop offset="1" stop-color="#ffe0a8" stop-opacity=".35"/></linearGradient>
+  <pattern id="die" width="7" height="7" patternUnits="userSpaceOnUse" x="1.5" y="1.5"><rect width="6" height="6" fill="none" stroke="#4f6075" stroke-opacity=".35" stroke-width=".5"/></pattern>
+  <mask id="nm"><rect width="100" height="100" fill="#fff"/><circle cx="50" cy="84.5" r="3.2" fill="#000"/></mask>
+  <symbol id="wafer" viewBox="0 0 100 100"><g mask="url(#nm)">
+   <circle cx="50" cy="50" r="35" fill="url(#si)"/>
+   <circle cx="50" cy="50" r="35" fill="url(#die)"/>
+   <circle cx="50" cy="50" r="35" fill="url(#sheen)"/>
+   <circle cx="50" cy="50" r="35" fill="none" stroke="#3d4b5c" stroke-opacity=".5" stroke-width=".8"/>
+  </g>
+  </symbol>
+ </defs>
+</svg>
+
+<style>
+header.band{padding-bottom:6px;border-top:6px solid var(--acc)}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.05;letter-spacing:-.02em;font-weight:800;font-stretch:112%;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0;max-width:72ch}
+.sub b{color:var(--ink);font-weight:600}
+</style>
+<header class="band">
+  <h1>EMO1 TCS3 wafer split map</h1>
+  <p class="sub"><b>Tap a wafer</b> to see its full process. Use <b>Which wafers ran…</b> to find wafers by process. Tap <b>+ Compare</b> on two or more wafers, then <b>Open comparison</b> to compare them on a separate page. The coloured ring around each wafer is its fingerprint: one segment per process step, clockwise from the top.</p>
+</header>
+
+<style>
+.tray{display:flex;flex-wrap:wrap;gap:14px;padding-top:12px}
+.lot{background:var(--panel);border-radius:14px;padding:12px 12px 8px}
+.lot h3{font-size:14px;margin:0 2px 8px;font-weight:700}
+.lot h3 span{color:var(--mute);font-weight:400;margin-left:6px;white-space:nowrap}
+.wfs{display:flex;flex-wrap:wrap;gap:4px}
+.card{width:104px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px 6px;border-radius:12px;border:2px solid transparent}
+.card.f{border-color:var(--ink);background:var(--bg)}
+.wb{border:0;background:none;padding:0;cursor:pointer;width:100px;height:100px;position:relative;border-radius:50%;transition:transform .15s}
+.wb:hover{transform:scale(1.05)}
+.wb svg{width:100%;height:100%;display:block}
+.vt{font-weight:800;font-size:17px;fill:#121518}
+.hl{position:absolute;top:8px;right:8px;width:11px;height:11px;border-radius:50%;border:2px solid var(--panel)}
+.meta{font-size:12px;color:var(--mute);white-space:nowrap}
+.cb{min-height:32px;padding:0 10px;border-radius:999px;border:1.5px solid var(--rule);background:var(--bg);cursor:pointer;font-size:13px;font-weight:600}
+.cb[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#121518}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:14px;align-items:center}
+@media(max-width:600px){.card{width:calc((100vw - 32px - 24px - 12px)/3)}.wb{width:100%;height:auto;aspect-ratio:1}.lot{width:100%}}
+</style>
+<style>
+.find{padding-top:10px;padding-bottom:0;scroll-margin-top:8px}
+.find h2{font-size:18px;margin:0 0 6px}
+#fq{min-height:44px;font-size:16px;padding:0 14px;border:1.5px solid var(--rule);border-radius:999px;background:var(--bg);width:min(420px,100%)}
+.fr{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.fr button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px 4px 6px;border:1.5px solid var(--rule);border-radius:999px;background:var(--bg);cursor:pointer;font-size:14px;text-align:left}
+.fr button:hover{border-color:var(--ink)}
+.fr small{color:var(--mute);white-space:nowrap}
+.fb{margin-top:10px;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.fb b{font-size:16px}
+.fb a,.fb button{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;font-weight:700;text-decoration:none;cursor:pointer;font-size:14px}
+.fb a{background:var(--acc);color:#121518;border:0}
+.fb button{background:transparent;color:var(--bg);border:1.5px solid color-mix(in srgb,var(--bg) 40%,transparent)}
+.card.dim{opacity:.28}
+.card.lit .wb{box-shadow:0 0 0 4px var(--acc)}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+</style>
+<section class="band find" id="find">
+  <h2>Which wafers ran…</h2>
+  <input id="fq" type="search" placeholder="Type a process: LPCVD, Split 2, TiN, Gen 1, P31…" aria-label="Find wafers by process">
+  <div class="fr" id="fr"></div>
+  <div id="fb"></div>
+</section>
+<section class="band" style="padding-top:8px;padding-bottom:8px">
+  <div class="tray" id="tray"></div>
+  <div class="leg">
+    <span><span class="ch por">POR</span> process of record</span>
+    <span><span class="ch s1">S1</span> <span class="ch s2">S2</span> <span class="ch s3">S3</span> splits, light to strong</span>
+    <span><span class="ch a1">A</span> <span class="ch a2">B</span> <span class="ch a3">C</span> <span class="ch a4">D</span> alternate routes</span>
+    <span>Faint ring segment: step not run</span>
+    <span>Dot on a wafer: highlighted in the source sheet (meaning not stated)</span>
+  </div>
+</section>
+
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--rule);padding-bottom:10px;margin-bottom:16px}
+.tab{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--rule);background:var(--bg);cursor:pointer;font-weight:600}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ph{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.ph svg{width:120px;height:120px;flex:none}
+.ph h2{font-size:clamp(26px,3.6vw,36px);line-height:1.05;margin:0;font-weight:800;font-stretch:112%}
+.ph p{margin:4px 0 0;color:var(--mute)}
+.sum{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:8px;font-size:15px}
+.sum b{font-size:22px;margin-right:4px}
+.opt{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:15px}
+.opt input{width:20px;height:20px;accent-color:#121518}
+.sec{font-weight:700;font-size:13px;color:var(--mute);margin:18px 0 4px;padding-bottom:4px;border-bottom:2px solid var(--ink)}
+.st{display:grid;grid-template-columns:3.2em minmax(9em,13em) minmax(0,1fr);gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.st .no{color:var(--mute);font-variant-numeric:tabular-nums;font-size:14px}
+.st .nm{font-weight:600}
+.st .r{color:var(--mute);font-size:14px;margin-left:6px}
+.st.off{opacity:.42}
+.st.dv{background:linear-gradient(90deg,var(--hi),transparent 70%)}
+.nt{font-size:13px;background:var(--hi);padding:3px 8px;border-radius:5px;margin-top:5px;display:block;width:fit-content}
+@media(max-width:600px){.st{grid-template-columns:2.6em minmax(0,1fr)}.st>div:last-child{grid-column:2}}
+.empty{padding:28px;background:var(--panel);border-radius:12px;color:var(--mute)}
+.cw{overflow-x:auto;border-top:1px solid var(--rule)}
+table.cm{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:14px}
+.cm th,.cm td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top;background:var(--bg)}
+.cm thead th{vertical-align:bottom}
+.cm .lc{position:sticky;left:0;z-index:1;min-width:150px;border-right:1px solid var(--rule)}
+.cm thead svg{width:64px;height:64px;display:block}
+.cm .wn{font-weight:800;font-size:16px}
+.cm .wl{font-size:12px;color:var(--mute);font-weight:400;white-space:nowrap}
+.cm tr.d td{background:var(--hi)}
+.cm td .r{display:block;color:var(--mute);font-size:12.5px;margin-top:3px;max-width:15em}
+.cm .rm{border:0;background:none;color:var(--mute);cursor:pointer;font-size:13px;padding:6px 0;min-height:32px;text-decoration:underline}
+.sec2 td{background:var(--panel)!important;font-weight:700;font-size:12px;color:var(--mute)}
+</style>
+<section class="band" id="panel" style="scroll-margin-top:8px">
+  <div id="pv"></div>
+</section>
+
+<style>
+.notes{columns:2 320px;gap:32px;font-size:15px;margin:8px 0 0;padding-left:1.1em}
+.notes li{margin-bottom:6px;break-inside:avoid}
+.src{font-size:13px;color:var(--mute);margin-top:16px}
+footer h2{font-size:20px;margin:0}
+</style>
+<footer class="band" style="background:var(--panel)">
+  <h2>Notes from the sheet</h2>
+  <ul class="notes" id="notes"></ul>
+  <p class="src">Source: New Worksheet in EMO1_TCS3 Scheme_5 Mar Meeting, CPPICS (MADRAS sheet). Values and split labels are transcribed as written.</p>
+</footer>
+
+<style>
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--ink);color:var(--bg);padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;flex-wrap:wrap;transform:translateY(110%);transition:transform .2s}
+.bar.on{transform:none}
+.bar:not(.on){visibility:hidden}
+.bar .pk{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.bar .pk span{background:color-mix(in srgb,var(--bg) 18%,transparent);border-radius:999px;padding:3px 10px;font-size:13px;white-space:nowrap}
+.bar button,.bar a{display:inline-flex;align-items:center;text-decoration:none;min-height:44px;padding:0 16px;border-radius:999px;border:0;cursor:pointer;font-weight:700}
+.bar .go{background:var(--acc);color:#121518}
+.bar .go.dis{opacity:.55;pointer-events:none}
+.bar .cl{background:transparent;color:var(--bg);border:1.5px solid color-mix(in srgb,var(--bg) 40%,transparent)}
+</style>
+<div class="bar" id="bar"><div class="pk" id="pk"></div><button class="cl" id="cl">Clear</button><a class="go" id="go" href="compare.html" target="_blank" rel="noopener">Open comparison ↗</a></div>
+
+<script src="data.js"></script>
+<script>
+{
+const WD=window.WD,{L,W,GROUPS,HL,esc,opts,isDev,waferSVG}=WD;
+const $=id=>document.getElementById(id);
+const st={f:12,cm:new Set(),onlyDev:false,h:null,fq:""};
+const PR=L.flatMap((l,li)=>l.o.map((o,oi)=>({l,o,li,oi})));
+try{const s=JSON.parse(sessionStorage.getItem("cmp")||"[]");s.forEach(i=>W[i]&&st.cm.add(i))}catch(e){}
+
+function tray(){
+ $("tray").innerHTML=GROUPS.map(G=>`<div class="lot"><h3>${esc(G.g)}<span>${G.lots.map(l=>esc(l.id)).join(", ")}</span></h3><div class="wfs">${
+  W.filter(w=>G.lots.some(l=>l.id===w.lot)).map(w=>{const d=L.filter(l=>isDev(l,w.i)).length;
+   const hh=st.h?st.h.o.w.includes(w.i):null;
+   return `<div class="card ${st.f===w.i?"f":""} ${hh===true?"lit":hh===false?"dim":""}"><button class="wb" data-f="${w.i}" title="Show process for VID ${w.v}, lot ${esc(w.lot)}">${waferSVG(w.i)}${HL[w.i]?`<i class="hl" style="background:${HL[w.i]}"></i>`:""}</button><span class="meta">${d} non-POR</span><button class="cb" data-c="${w.i}" aria-pressed="${st.cm.has(w.i)}">${st.cm.has(w.i)?"✓ Added":"+ Compare"}</button></div>`}).join("")}</div></div>`).join("");
+}
+
+function process(){
+ const i=st.f,w=W[i];
+ const dv=L.filter(l=>isDev(l,i)),sk=L.filter(l=>!opts(l,i).length);
+ let h=`<div class="ph">${waferSVG(i)}<div><h2>VID ${w.v}</h2><p>${esc(w.g)} · lot ${esc(w.lot)}</p>
+ <div class="sum"><span><b>${L.length-sk.length}</b>steps run</span><span><b>${dv.length}</b>non-POR</span><span><b>${sk.length}</b>not run</span></div></div></div>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label class="opt"><input type="checkbox" id="od" ${st.onlyDev?"checked":""}> Show only non-POR steps</label>
+ <button class="cb" style="min-height:44px" data-c="${i}" aria-pressed="${st.cm.has(i)}">${st.cm.has(i)?"✓ In compare":"+ Add to compare"}</button></div>`;
+ let sec="";
+ L.forEach(l=>{
+  const os=opts(l,i),d=isDev(l,i);
+  if(st.onlyDev&&!d)return;
+  if(l.sec!==sec){sec=l.sec;h+=`<div class="sec">${esc(sec)}</div>`}
+  const notes=[...new Set([l.note,...os.map(o=>o.n)].filter(Boolean))];
+  h+=`<div class="st ${os.length?"":"off"} ${d?"dv":""}"><span class="no">${esc(l.s)}</span><span class="nm">${esc(l.n)}</span><div>${
+   os.length?os.map(o=>`<div><button class="ch ${o.t}" style="border:0;cursor:pointer" data-h="${L.indexOf(l)}-${l.o.indexOf(o)}" title="Which wafers ran this?">${esc(o.c)}</button><span class="r">${esc(o.l)}${o.r?" · "+esc(o.r):""}</span></div>`).join(""):'<span class="r" style="margin:0">Not run on this wafer</span>'}${
+   os.length?notes.map(n=>`<span class="nt">${esc(n)}</span>`).join(""):""}</div></div>`});
+ h+=closest(i);
+ if(st.onlyDev&&!dv.length)h+=`<p class="empty">This wafer ran POR on every step it went through.</p>`;
+ return h;
+}
+
+function closest(i){
+ const d=W.filter(w=>w.i!==i).map(w=>({w,n:L.filter(l=>WD.sig(l,i)!==WD.sig(l,w.i)).length})).sort((a,b)=>a.n-b.n).slice(0,4);
+ return `<div class="sec">Closest wafers by process route</div><div class="fr">${d.map(x=>`<a href="compare.html#w-${Math.min(i,x.w.i)}-${Math.max(i,x.w.i)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1.5px solid var(--rule);border-radius:999px;color:var(--ink);text-decoration:none;font-size:14px"><b>VID ${x.w.v}</b><span style="color:var(--mute)">${esc(x.w.g)} · ${x.n===0?"identical":x.n+" step"+(x.n===1?"":"s")+" differ"}</span> ↗</a>`).join("")}</div>`;
+}
+function finder(){
+ const q=st.fq.toLowerCase();
+ const m=q?PR.filter(p=>[p.l.n,p.l.s,p.o.c,p.o.l,p.o.r,p.o.n||""].join(" ").toLowerCase().includes(q)):[];
+ $("fr").innerHTML=q?(m.length?m.slice(0,14).map(p=>`<button data-h="${p.li}-${p.oi}"><span class="ch ${p.o.t}">${esc(p.o.c)}</span>${esc(p.l.n)} · ${esc(p.o.l)}<small>${p.o.w.length} wafer${p.o.w.length===1?"":"s"}</small></button>`).join("")+(m.length>14?`<small style="align-self:center;color:var(--mute)">+${m.length-14} more, keep typing</small>`:""):`<p class="hint">No process row matches “${esc(st.fq)}”.</p>`)
+  :(st.h?"":`<p class="hint">Or tap any split chip in a wafer's process list below.</p>`);
+ if(!st.h){$("fb").innerHTML="";return}
+ const o=st.h.o,ws=o.w.map(k=>W[k]);
+ $("fb").innerHTML=`<div class="fb"><span><b>${esc(st.h.l.n)} → ${esc(o.l)}</b>${o.r?` · ${esc(o.r)}`:""}<br>${ws.length?`${ws.length} of ${W.length} wafers: ${ws.map(w=>"VID "+w.v+(W.filter(x=>x.v===w.v).length>1?` (${w.lot})`:"")).join(", ")}`:"No wafer ran this process"}</span>${ws.length>1?`<a href="compare.html#w-${o.w.slice().sort((a,b)=>a-b).join("-")}" target="_blank" rel="noopener">Compare these ↗</a>`:""}<button id="fx">Clear</button></div>`;
+}
+function render(){
+ finder();
+ tray();
+ $("pv").innerHTML=process();
+ const C=[...st.cm].sort((a,b)=>a-b);
+ try{sessionStorage.setItem("cmp",JSON.stringify(C))}catch(e){}
+ $("bar").classList.toggle("on",C.length>0);
+ $("pk").innerHTML=C.map(i=>`<span>VID ${W[i].v} · ${esc(W[i].lot)}</span>`).join("");
+ const go=$("go");go.href="compare.html#w-"+C.join("-");
+ go.classList.toggle("dis",C.length<2);go.textContent=C.length<2?"Pick one more":`Open comparison of ${C.length} ↗`;
+}
+
+const notes=[];L.forEach(l=>[l.note,...l.o.map(o=>o.n)].forEach((n,k)=>{if(n&&!notes.some(x=>x[1]===n))notes.push([l.n.startsWith("Pad")?"Pads 34–36"+(k?" · "+l.o[k-1].l:""):l.n+(k?" · "+l.o[k-1].l:""),n])}));
+$("notes").innerHTML=notes.map(([a,n])=>`<li><b>${esc(a)}:</b> ${esc(n)}</li>`).join("");
+
+document.addEventListener("click",e=>{
+ const hb=e.target.closest("[data-h]"),f=e.target.closest("[data-f]"),c=e.target.closest("[data-c]");
+ if(e.target.id==="fx"){st.h=null;render()}
+ else if(hb){const [li,oi]=hb.dataset.h.split("-").map(Number);st.h={l:L[li],o:L[li].o[oi]};render();$("find").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
+ else if(f){st.f=+f.dataset.f;render();$("panel").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}
+ else if(c){const i=+c.dataset.c;st.cm.has(i)?st.cm.delete(i):st.cm.add(i);render()}
+});
+document.addEventListener("change",e=>{if(e.target.id==="od"){st.onlyDev=e.target.checked;render()}});
+$("fq").oninput=e=>{st.fq=e.target.value.trim();finder()};
+$("cl").onclick=()=>{st.cm.clear();render()};
+render();
+}
+</script>
+</body>
+</html>
